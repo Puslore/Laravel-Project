@@ -1,0 +1,14 @@
+<header>
+    <a href="{{ route('feedback.create') }}">
+        <svg width="38" height="38" viewBox="0 0 38 38">
+            <rect width="38" height="38" rx="10" fill="#2563eb"/>
+            <path d="M11 27V11h16v4H16v3h9v4h-9v5h-5Z" fill="#fff"/>
+        </svg>
+        <span>{{ config('app.name') }}</span>
+    </a>
+
+    <nav>
+        <a href="{{ route('feedback.create') }}">Обратная связь</a>
+        <a href="{{ route('submissions.index') }}">Все обращения</a>
+    </nav>
+</header>
