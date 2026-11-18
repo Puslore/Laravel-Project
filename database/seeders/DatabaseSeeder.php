@@ -2,7 +2,8 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
+use App\Models\Category;
+use App\Models\Tag;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -10,16 +11,37 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $news = Category::create(['name' => 'Новости']);
+        $help = Category::create(['name' => 'Помощь']);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $general = Tag::create(['name' => 'Общее']);
+        $mysql = Tag::create(['name' => 'MySQL']);
+        Tag::create(['name' => 'Laravel']);
+
+        $post = $help->posts()->create([
+            'title' => 'Первый пост на форуме',
+            'body' => 'Текст первого поста с моделями, связями и базой данных.',
+            'is_published' => true,
+            'published_at' => now(),
+        ]);
+        $post->tags()->attach([$general->id, $mysql->id]);
+        $post->comments()->create([
+            'author' => 'Иван',
+            'body' => 'Отличный пост!',
+        ]);
+
+        $draft = $news->posts()->create([
+            'title' => 'Черновик новости',
+            'body' => 'Скоро опубликуем.',
+            'is_published' => false,
+        ]);
+        $draft->tags()->attach($general->id);
+
+        $news->comments()->create([
+            'author' => 'Анна',
+            'body' => 'Ждем новостей.',
         ]);
     }
 }
