@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Comment;
 use App\Models\Tag;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -30,6 +31,7 @@ class DatabaseSeeder extends Seeder
         $post->comments()->create([
             'author' => 'Иван',
             'body' => 'Отличный пост!',
+            'status' => Comment::STATUS_APPROVED,
         ]);
 
         $draft = $news->posts()->create([
@@ -42,6 +44,7 @@ class DatabaseSeeder extends Seeder
         $news->comments()->create([
             'author' => 'Анна',
             'body' => 'Ждем новостей.',
+            'status' => Comment::STATUS_APPROVED,
         ]);
     }
 }

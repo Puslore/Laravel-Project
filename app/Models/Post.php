@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Events\PostPublished;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,10 +52,16 @@ class Post extends Model
     public function saveWithTags(array $attributes, ?array $tagIds): void
     {
         $this->getConnection()->transaction(function () use ($attributes, $tagIds): void {
+            $wasPublished = $this->is_published;
+
             $this->fill($attributes);
 
-            if ($this->is_published && $this->published_at === null) {
-                $this->published_at = now();
+            if ($this->published_at?->isFuture()) {
+                $this->is_published = false;
+            } elseif ($this->is_published) {
+                $this->published_at ??= now();
+            } else {
+                $this->published_at = null;
             }
 
             $this->save();
@@ -62,7 +69,16 @@ class Post extends Model
             if ($tagIds !== null) {
                 $this->tags()->sync($tagIds);
             }
+
+            if (! $wasPublished && $this->is_published) {
+                PostPublished::dispatch($this);
+            }
         });
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->is_published && $this->published_at !== null && $this->published_at <= now();
     }
 
     public function scopePublished(Builder $query): void

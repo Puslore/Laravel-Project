@@ -28,7 +28,7 @@
                     <th>Заголовок</th>
                     <th>Категория</th>
                     <th>Теги</th>
-                    <th>Опубликован</th>
+                    <th>Статус</th>
                     <th>Действия</th>
                 </tr>
             </thead>
@@ -38,9 +38,30 @@
                         <td><a href="{{ route('posts.show', $post) }}">{{ $post->title }}</a></td>
                         <td>{{ $post->category->name }}</td>
                         <td>{{ $post->tags->pluck('name')->join(', ') }}</td>
-                        <td>{{ $post->is_published ? 'Да' : 'Нет' }}</td>
+                        <td>
+                            @if ($post->isPublished())
+                                Опубликован
+                            @elseif ($post->published_at?->isFuture())
+                                Запланирован на {{ $post->published_at->format('Y-m-d H:i') }}
+                            @else
+                                Черновик
+                            @endif
+                        </td>
                         <td>
                             <a href="{{ route('posts.edit', $post) }}">Редактировать</a>
+                            @if ($post->is_published)
+                                <form style="display:inline;" method="POST" action="{{ route('posts.unpublish', $post) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit">Снять с публикации</button>
+                                </form>
+                            @else
+                                <form style="display:inline;" method="POST" action="{{ route('posts.publish', $post) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <button type="submit">Опубликовать</button>
+                                </form>
+                            @endif
                             <form style="display:inline;" method="POST" action="{{ route('posts.destroy', $post) }}">
                                 @csrf
                                 @method('DELETE')

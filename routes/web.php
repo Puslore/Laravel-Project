@@ -15,5 +15,11 @@ Route::get('/submissions', [SubmissionController::class, 'index'])->name('submis
 
 Route::get('/posts/trash', [PostController::class, 'trash'])->name('posts.trash');
 Route::patch('/posts/{post}/restore', [PostController::class, 'restore'])->withTrashed()->name('posts.restore');
+Route::patch('/posts/{post}/publish', [PostController::class, 'publish'])->name('posts.publish');
+Route::patch('/posts/{post}/unpublish', [PostController::class, 'unpublish'])->name('posts.unpublish');
 Route::post('/posts/{post}/comments', [CommentController::class, 'store'])->name('posts.comments.store');
 Route::resource('posts', PostController::class);
+
+Route::get('/comments', [CommentController::class, 'index'])->name('comments.index');
+Route::patch('/comments/{comment}/approve', [CommentController::class, 'approve'])->name('comments.approve');
+Route::patch('/comments/{comment}/reject', [CommentController::class, 'reject'])->name('comments.reject');

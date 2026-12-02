@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\PostPublished;
 use App\Http\Requests\PostRequest;
 use App\Models\Category;
 use App\Models\Post;
@@ -42,7 +43,11 @@ class PostController extends Controller
 
     public function show(Post $post)
     {
-        $post->load('category.comments', 'tags', 'comments');
+        $post->load([
+            'category.comments' => fn ($query) => $query->approved(),
+            'tags',
+            'comments' => fn ($query) => $query->approved(),
+        ]);
 
         return view('posts.show', ['post' => $post]);
     }
@@ -61,6 +66,23 @@ class PostController extends Controller
         $post->saveWithTags($request->safe()->except('tags'), $request->tagIds());
 
         return redirect()->route('posts.show', $post)->with('success', 'Пост обновлен.');
+    }
+
+    public function publish(Post $post)
+    {
+        if (! $post->isPublished()) {
+            $post->update(['is_published' => true, 'published_at' => now()]);
+            PostPublished::dispatch($post);
+        }
+
+        return back()->with('success', 'Пост опубликован.');
+    }
+
+    public function unpublish(Post $post)
+    {
+        $post->update(['is_published' => false, 'published_at' => null]);
+
+        return back()->with('success', 'Пост снят с публикации.');
     }
 
     public function destroy(Post $post)

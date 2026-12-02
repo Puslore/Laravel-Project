@@ -11,6 +11,7 @@
         <a href="{{ route('home') }}">Главная</a>
         <a href="{{ route('posts.index') }}">Посты</a>
         <a href="{{ route('posts.trash') }}">Корзина</a>
+        <a href="{{ route('comments.index') }}">Модерация</a>
         <a href="{{ route('feedback.create') }}">Обратная связь</a>
         <a href="{{ route('submissions.index') }}">Все обращения</a>
     </nav>

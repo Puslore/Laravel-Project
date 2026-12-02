@@ -37,6 +37,7 @@
 
 <p>
     <label>Дата публикации<br><input type="datetime-local" name="published_at" value="{{ old('published_at', $post->published_at?->format('Y-m-d\TH:i')) }}"></label>
+    <small>Будущая дата — отложенная публикация.</small>
     @error('published_at') <br><span class="error">{{ $message }}</span> @enderror
 </p>
 
